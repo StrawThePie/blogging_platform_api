@@ -108,6 +108,39 @@ def create_app():
             return jsonify({"error": "Post not found"}), 404
         return jsonify(post.to_dict()), 200
 
+    @app.route("/posts/<int:post_id>", methods=["PUT"])
+    def update_post(post_id):
+        data = request.get_json(silent=True) or {}
+
+        errors = validate_post_payload(data)
+        if errors:
+            return jsonify({"errors": errors}), 400
+
+        post = Post.query.get(post_id)
+        if not post:
+            return jsonify({"error": "Post not found"}), 404
+
+        post.title = data["title"].strip()
+        post.content = data["content"].strip()
+        post.category = data["category"].strip()
+        post.tags = json.dumps(data["tags"])
+        post.updated_at = datetime.utcnow()
+
+        db.session.commit()
+        return jsonify(post.to_dict()), 200
+
+    @app.route("/posts/<int:post_id>", methods=["DELETE"])
+    def delete_post(post_id):
+        post = Post.query.get(post_id)
+        if not post:
+            return jsonify({"error": "Post not found"}), 404
+
+        db.session.delete(post)
+        db.session.commit()
+
+        return "", 204
+
+
     @app.route("/")
     def index():
         return {"message": "Blogging API"}

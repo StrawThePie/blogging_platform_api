@@ -1,0 +1,5 @@
+venv/
+.vemv/
+__pychache__/
+*.pyc
+blog.db
